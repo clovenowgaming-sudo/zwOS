@@ -119,6 +119,10 @@ double fabs(double x);
 double sqrt(double x);
 double acos(double x);
 double cos(double x);
+double pow(double base, double exp);
+double floor(double x);
+double ceil(double x);
+double fmod(double x, double y);
 void __assert_fail(const char *assertion, const char *file, unsigned int line, const char *function);
 
 /* I/O ports */

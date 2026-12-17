@@ -243,6 +243,25 @@ double cos(double x) {
 	/* Very rough approximation. */
 	return 1.0 - (x * x) / 2.0;
 }
+double pow(double base, double exp) {
+	/* Simple approximation for integer exp. */
+	double result = 1.0;
+	int e = (int)exp;
+	if (e < 0) { base = 1.0 / base; e = -e; }
+	for (int i = 0; i < e; i++) result *= base;
+	return result;
+}
+double floor(double x) {
+	return (double)((long)x);
+}
+double ceil(double x) {
+	double f = (double)((long)x);
+	return (x > f) ? f + 1.0 : f;
+}
+double fmod(double x, double y) {
+	if (y == 0) return 0;
+	return x - (double)((long)(x / y)) * y;
+}
 
 void __assert_fail(const char *assertion, const char *file,
                    unsigned int line, const char *function) {
