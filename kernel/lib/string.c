@@ -70,7 +70,6 @@ double kstrtod(const char *s) {
 	double result = 0.0;
 	double frac = 0.0;
 	int sign = 1;
-	int decimals = 0;
 	double mult = 1.0;
 	while (*s == ' ' || *s == '\t') s++;
 	if (*s == '-') { sign = -1; s++; }
@@ -107,7 +106,8 @@ void kfree(void *ptr) {
 
 /* ---------- libc-compatible functions (dibutuhkan oleh mbedTLS) ---------- */
 void *memcpy(void *dst, const void *src, u32 len) {
-	return kmemcpy(dst, src, len);
+	kmemcpy(dst, src, len);
+	return dst;
 }
 void *memmove(void *dst, const void *src, u32 len) {
 	kmemmove(dst, src, len);
