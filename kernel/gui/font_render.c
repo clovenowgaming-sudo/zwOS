@@ -108,11 +108,3 @@ int font_render_ttf(int x, int y, const char *text, u32 color, int scale) {
 	}
 	return 0;
 }
-
-int font_draw(int x, int y, const char *text, u32 color, int scale) {
-	if (font_mode == FONT_TTF) {
-		if (g_font.loaded)
-			return font_render_ttf(x, y, text, color, scale);
-	}
-	return 0; /* builtin bitmap font handles drawing in gui_draw_text */
-}

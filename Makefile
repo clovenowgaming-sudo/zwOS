@@ -50,8 +50,8 @@ ifeq ($(MBEDTLS),1)
 	CFLAGS += -DZWOS_USE_MBEDTLS
 	MBEDTLS_LIB = kernel/net/mbedtls/mbedtls-3.6.0/library
 	# Hanya ambil file yang diperlukan untuk TLS client agar build cepat.
-	MBEDTLS_NEEDED = ssl.c ssl_tls.c ssl_tls13.c entropy.c ctr_drbg.c cipher.c cmac.c \
-	                 gcm.c ccm.c chachapoly.c poly1305.c sha256.c sha512.c md5.c md.c \
+	MBEDTLS_NEEDED = ssl_tls.c ssl_tls13_client.c ssl_tls13_generic.c ssl_tls13_keys.c ssl_tls13_server.c entropy.c ctr_drbg.c cipher.c cmac.c \
+	                 gcm.c ccm.c chacha20.c chachapoly.c poly1305.c sha256.c sha512.c md5.c md.c \
 	                 pk.c ecdsa.c ecdh.c bignum.c oid.c platform.c error.c debug.c \
 	                 constant_time.c timing.c version.c
 	MBEDTLS_OBJS = $(addprefix $(MBEDTLS_LIB)/,$(MBEDTLS_NEEDED:.c=.o))
