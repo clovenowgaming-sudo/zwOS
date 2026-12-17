@@ -10,6 +10,7 @@
 #include "font.h"
 #include "fb.h"
 
+#define STB_TRUETYPE_IMPLEMENTATION
 #include "third_party/stb_truetype.h"
 
 #define FONT_MAX_SIZE 512

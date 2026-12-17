@@ -37,18 +37,6 @@ ISO        = zwos.iso
 
 # Aktifkan mbedTLS untuk HTTPS: make MBEDTLS=1
 MBEDTLS ?= 0
-ifeq ($(MBEDTLS),1)
-	CFLAGS += -DZWOS_USE_MBEDTLS
-	MBEDTLS_LIB = kernel/net/mbedtls/mbedtls-3.6.0/library
-	MBEDTLS_SRCS = $(wildcard $(MBEDTLS_LIB)/*.c)
-	# Ecualikan: hanya ambil file yang diperlukan untuk TLS client agar build cepat.
-	MBEDTLS_NEEDED = ssl.c ssl_tls.c ssl_tls13.c entropy.c ctr_drbg.c cipher.c cmac.c \
-	                 gcm.c ccm.c chachapoly.c poly1305.c sha256.c sha512.c md5.c md.c \
-	                 pk.c ecdsa.c ecdh.c bignum.c oid.c platform.c error.c debug.c \
-	                 constant_time.c timing.c version.c
-	MBEDTLS_OBJS = $(addprefix $(MBEDTLS_LIB)/,$(MBEDTLS_NEEDED:.c=.o))
-	C_OBJS += $(MBEDTLS_OBJS)
-endif
 
 C_SRCS = $(shell find kernel -name '*.c' -not -path 'kernel/net/*lwip*' \
                           -not -path 'kernel/net/mbedtls/*')
@@ -57,6 +45,19 @@ ASM_SRCS = boot/multiboot_header.S boot/boot.S kernel/gdt_asm.S kernel/idt_asm.S
 C_OBJS = $(C_SRCS:.c=.o)
 ASM_OBJS = $(ASM_SRCS:.S=.o)
 FONT_OBJ = kernel/gui/fonts/font.o   # TTF disematkan sebagai object file via objcopy
+
+ifeq ($(MBEDTLS),1)
+	CFLAGS += -DZWOS_USE_MBEDTLS
+	MBEDTLS_LIB = kernel/net/mbedtls/mbedtls-3.6.0/library
+	# Hanya ambil file yang diperlukan untuk TLS client agar build cepat.
+	MBEDTLS_NEEDED = ssl.c ssl_tls.c ssl_tls13.c entropy.c ctr_drbg.c cipher.c cmac.c \
+	                 gcm.c ccm.c chachapoly.c poly1305.c sha256.c sha512.c md5.c md.c \
+	                 pk.c ecdsa.c ecdh.c bignum.c oid.c platform.c error.c debug.c \
+	                 constant_time.c timing.c version.c
+	MBEDTLS_OBJS = $(addprefix $(MBEDTLS_LIB)/,$(MBEDTLS_NEEDED:.c=.o))
+	C_OBJS += $(MBEDTLS_OBJS)
+endif
+
 OBJS = $(ASM_OBJS) $(C_OBJS) $(FONT_OBJ)
 
 # ---------------------------------------------------------------- targets
