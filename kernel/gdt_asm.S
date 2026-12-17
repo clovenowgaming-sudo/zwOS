@@ -33,7 +33,4 @@ gdt_descriptor:
 
 gdt_load:
 	lgdt (gdt_descriptor)
-	/* Far jump to refresh CS and enter flat model. */
-	jmp $GDT_CODE, $.flush
-.flush:
 	ret
