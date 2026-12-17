@@ -220,6 +220,36 @@ int memcmp(const void *a, const void *b, u32 len) {
 	return 0;
 }
 
+/* ---------- Math stubs (untuk stb_truetype SDF rendering) ---------- */
+double fabs(double x) {
+	return x < 0 ? -x : x;
+}
+double sqrt(double x) {
+	/* Very simple integer sqrt via Newton's method. */
+	if (x <= 0) return 0;
+	double guess = x;
+	for (int i = 0; i < 10; i++) {
+		guess = (guess + x / guess) / 2.0;
+	}
+	return guess;
+}
+double acos(double x) {
+	/* Very rough approximation: acos(x) ≈ pi/2 - x for small x. */
+	if (x >= 1.0) return 0.0;
+	if (x <= -1.0) return 3.14159265;
+	return 1.5707963 - x;
+}
+double cos(double x) {
+	/* Very rough approximation. */
+	return 1.0 - (x * x) / 2.0;
+}
+
+void __assert_fail(const char *assertion, const char *file,
+                   unsigned int line, const char *function) {
+	(void)assertion; (void)file; (void)line; (void)function;
+	for (;;) asm volatile ("hlt");
+}
+
 /* ---------- Minimal time stub ---------- */
 int gettimeofday(void *tv, void *tz) {
 	(void)tv; (void)tz;

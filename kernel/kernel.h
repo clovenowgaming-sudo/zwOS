@@ -114,6 +114,12 @@ int vsnprintf(char *buf, u32 size, const char *fmt, __builtin_va_list args);
 int printf(const char *fmt, ...);
 int memcmp(const void *a, const void *b, u32 len);
 int gettimeofday(void *tv, void *tz);
+/* Math stubs (untuk stb_truetype SDF rendering) */
+double fabs(double x);
+double sqrt(double x);
+double acos(double x);
+double cos(double x);
+void __assert_fail(const char *assertion, const char *file, unsigned int line, const char *function);
 
 /* I/O ports */
 static inline void outb(u16 port, u8 val) {
