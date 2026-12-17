@@ -48,9 +48,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create zwos-latest \
-            --title "zwOS Latest Build" \
-            --notes "Automated build from main branch ($(date -u +%Y-%m-%d %H:%M UTC))." \
-            2>/dev/null || true
+          BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          if ! gh release view zwos-latest >/dev/null 2>&1; then
+            gh release create zwos-latest \
+              --title "zwOS Latest Build" \
+              --notes "Automated build from main branch ($BUILD_DATE)."
+          else
+            gh release edit zwos-latest \
+              --notes "Automated build from main branch ($BUILD_DATE)."
+          fi
           gh release upload zwos-latest zwos.iso --clobber
           echo "ISO uploaded to release zwos-latest"
