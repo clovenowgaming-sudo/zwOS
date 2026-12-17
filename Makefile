@@ -55,6 +55,10 @@ ifeq ($(MBEDTLS),1)
 	                 pk.c ecdsa.c ecdh.c bignum.c oid.c platform.c error.c debug.c \
 	                 constant_time.c timing.c version.c
 	MBEDTLS_OBJS = $(addprefix $(MBEDTLS_LIB)/,$(MBEDTLS_NEEDED:.c=.o))
+	# Static pattern rule: setiap .o dari .c yang sesuai di direktori yang sama.
+	$(MBEDTLS_OBJS): $(MBEDTLS_LIB)/%.o: $(MBEDTLS_LIB)/%.c
+		@echo "  CC  $<"
+		$(CC) $(CFLAGS) -c $< -o $@
 	C_OBJS += $(MBEDTLS_OBJS)
 endif
 
