@@ -1,0 +1,8 @@
+*.o
+*.elf
+*.iso
+isodir/
+*.img
+.vscode/
+*.swp
+*.~

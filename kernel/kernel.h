@@ -1,0 +1,111 @@
+/*
+ * zwOS - kernel.h
+ * Core types, multiboot structures, and public kernel declarations.
+ */
+
+#ifndef ZWOS_KERNEL_H
+#define ZWOS_KERNEL_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+/* ---------- Basic types ---------- */
+typedef uint8_t  u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef uint64_t u64;
+typedef int8_t   s8;
+typedef int16_t  s16;
+typedef int32_t  s32;
+
+/* ---------- Multiboot2 ---------- */
+#define MULTIBOOT_MAGIC        0xE85250D6
+#define MULTIBOOT_ARCH_I386    0
+#define MULTIBOOT_HEADER_END   0
+#define MULTIBOOT_TAG_FRAMEBUFFER  6
+#define MULTIBOOT_TAG_END                 0
+
+struct multiboot_tag {
+	u16 type;
+	u16 flags;
+	u32 size;
+} __attribute__((packed));
+
+struct multiboot_tag_framebuffer {
+	u16 type;
+	u16 flags;
+	u32 size;
+	u64 framebuffer_addr;
+	u32 framebuffer_pitch;
+	u32 framebuffer_width;
+	u32 framebuffer_height;
+	u8  framebuffer_bpp;
+	u8  framebuffer_type;
+	u16 reserved;
+} __attribute__((packed));
+
+struct multiboot_info {
+	u32 total_size;
+	u32 reserved;
+};
+
+/* ---------- VGA text mode ---------- */
+#define VGA_WIDTH  80
+#define VGA_HEIGHT 25
+#define VGA_MEMORY ((volatile u16 *)0xB8000)
+
+enum vga_color {
+	VGAC_BLACK, VGAC_BLUE, VGAC_GREEN, VGAC_CYAN,
+	VGAC_RED, VGAC_MAGENTA, VGAC_BROWN, VGAC_LIGHT_GREY,
+	VGAC_DARK_GREY, VGAC_LIGHT_BLUE, VGAC_LIGHT_GREEN,
+	VGAC_LIGHT_CYAN, VGAC_LIGHT_RED, VGAC_LIGHT_MAGENTA,
+	VGAC_LIGHT_BROWN, VGAC_WHITE
+};
+
+static inline u16 vga_entry(unsigned char uc, enum vga_color fg, enum vga_color bg);
+
+/* ---------- Framebuffer (VESA) ---------- */
+#define FB_WIDTH  1024
+#define FB_HEIGHT 768
+#define FB_BPP    32
+
+struct fb_info {
+	u32 *addr;
+	u32 pitch;
+	u32 width;
+	u32 height;
+	u32 bpp;
+	int available;
+};
+
+/* ---------- Public API ---------- */
+void kernel_main(u32 magic, struct multiboot_info *mbi);
+void kprintf(const char *fmt, ...);
+void kputc(char c);
+void kputs(const char *s);
+void kclear(void);
+void kmemset(void *ptr, u8 val, u32 len);
+void kmemcpy(void *dst, const void *src, u32 len);
+void kmemmove(void *dst, const void *src, u32 len);
+int  kstrcmp(const char *a, const char *b);
+size_t kstrlen(const char *s);
+char *kstrcpy(char *dst, const char *src);
+void kpanic(const char *msg);
+
+/* Simple bump allocator (early boot, before paging). */
+void *kalloc(u32 size);
+
+/* I/O ports */
+static inline void outb(u16 port, u8 val) {
+	asm volatile ("outb %0, %1" : : "a"(val), "d"(port));
+}
+static inline u8 inb(u16 port) {
+	u8 v;
+	asm volatile ("inb %1, %0" : "=a"(v) : "d"(port));
+	return v;
+}
+static inline void io_wait(void) {
+	asm volatile ("jmp 1f\n1: jmp 2f\n2:");
+}
+
+#endif /* ZWOS_KERNEL_H */

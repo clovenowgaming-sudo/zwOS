@@ -1,0 +1,56 @@
+name: Build zwOS ISO
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y build-essential gcc-multilib \
+            grub-pc-bin grub-common xorriso qemu-system-x86
+
+      - name: Build kernel.elf + zwos.iso
+        run: |
+          make HOST=1 iso
+
+      - name: Upload ISO as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zwos-iso
+          path: zwos.iso
+          retention-days: 30
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Download ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: zwos-iso
+          path: .
+
+      - name: Create / update latest release and upload ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Create a stable "latest" release (ignore if it already exists).
+          gh release create zwos-latest \
+            --title "zwOS Latest Build" \
+            --notes "Automated build from main branch ($(date -u +%Y-%m-%d %H:%M UTC))." \
+            2>/dev/null || true
+          gh release upload zwos-latest zwos.iso --clobber
+          echo "ISO uploaded to release zwos-latest"
