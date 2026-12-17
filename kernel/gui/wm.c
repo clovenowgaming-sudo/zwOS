@@ -201,3 +201,29 @@ void gui_draw(void) {
 	gui_draw_line(cx + 10, cy + 10, cx, cy + 20, 0xFFffffff);
 	gui_draw_rect(cx, cy, 3, 3, 0xFF000000);
 }
+
+void gui_draw_desktop(void) {
+	struct fb_info *f = fb_get();
+	if (!f->available) return;
+	/* Latar belakang deep-purple dengan pola blob/radial (bukan Windows). */
+	u32 base = C_DESKTOP;
+	int cx = (int)f->width / 2;
+	int cy = (int)f->height / 2;
+	int maxr = (int)f->width > (int)f->height ? (int)f->width : (int)f->height;
+	maxr /= 2;
+	for (int y = 0; y < (int)f->height; y += 4) {
+		for (int x = 0; x < (int)f->width; x += 4) {
+			int dx = x - cx;
+			int dy = y - cy;
+			int r = dx * dx + dy * dy;
+			u32 c = base;
+			if (r < maxr * maxr / 4) {
+				/* Blob di tengah - sedikit lebih terang. */
+				c = 0xFF2a104a;
+			} else if ((x / 64 + y / 64) % 2 == 0) {
+				c = 0xFF1a0a2a;
+			}
+			gui_draw_rect(x, y, 4, 4, c);
+		}
+	}
+}

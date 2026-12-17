@@ -85,3 +85,22 @@ double kstrtod(const char *s) {
 	}
 	return sign * (result + frac);
 }
+
+/* ---------- Bump allocator (awal boot, sebelum paging) ---------- */
+#define KHEAP_START 0x200000   /* 2 MiB, setelah kernel */
+#define KHEAP_SIZE  0x400000   /* 4 MiB */
+static volatile u32 kheap_ptr = KHEAP_START;
+static volatile u32 kheap_end = KHEAP_START + KHEAP_SIZE;
+
+void *kalloc(u32 size) {
+	/* Align ke 4 byte. */
+	size = (size + 3) & ~3;
+	if (kheap_ptr + size > kheap_end) return 0;
+	void *ptr = (void *)(u32)kheap_ptr;
+	kheap_ptr += size;
+	return ptr;
+}
+
+void kfree(void *ptr) {
+	(void)ptr; /* bump allocator tidak mendukung free individual */
+}

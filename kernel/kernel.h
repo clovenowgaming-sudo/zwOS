@@ -98,6 +98,7 @@ void kpanic(const char *msg);
 
 /* Simple bump allocator (early boot, before paging). */
 void *kalloc(u32 size);
+void kfree(void *ptr);
 
 /* I/O ports */
 static inline void outb(u16 port, u8 val) {

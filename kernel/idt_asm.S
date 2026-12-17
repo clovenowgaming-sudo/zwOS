@@ -5,9 +5,11 @@
 
 	.section .data
 	.align 8
+	.global idt_entries
 idt_entries:
 	.skip 256 * 8           /* 256 entries x 8 bytes */
 
+	.global idt_descriptor
 idt_descriptor:
 	.word 256 * 8 - 1
 	.long idt_entries

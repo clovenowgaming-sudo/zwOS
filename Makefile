@@ -52,7 +52,7 @@ endif
 
 C_SRCS = $(shell find kernel -name '*.c' -not -path 'kernel/net/*lwip*' \
                           -not -path 'kernel/net/mbedtls/*')
-ASM_SRCS = boot/multiboot_header.S boot/boot.S kernel/gdt.S kernel/idt.S
+ASM_SRCS = boot/multiboot_header.S boot/boot.S kernel/gdt_asm.S kernel/idt_asm.S
 
 C_OBJS = $(C_SRCS:.c=.o)
 ASM_OBJS = $(ASM_SRCS:.S=.o)
