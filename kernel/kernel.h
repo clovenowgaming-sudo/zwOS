@@ -129,6 +129,9 @@ static inline void io_wait(void) {
 }
 
 /* ---------- PCI config space ---------- */
+#define PCI_CONFIG_ADDR 0xCF8
+#define PCI_CONFIG_DATA 0xCFC
+
 static inline u32 pci_read_reg(u8 bus, u8 dev, u8 func, u8 reg) {
 	u32 addr = 0x80000000 | ((u32)bus << 16) | ((u32)dev << 11) |
 	           ((u32)func << 8) | (reg & 0xFC);
