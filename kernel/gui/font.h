@@ -21,10 +21,13 @@ enum font_mode {
 
 extern enum font_mode font_mode;
 
-/* Render smooth TTF text. To be implemented with FreeType/stb_truetype. */
+/* Load a TTF from memory (pixel_height in pixels). Returns 0 on success. */
+int font_load_memory(const u8 *ttf_data, u32 ttf_size, float pixel_height);
+
+/* Render smooth TTF text via stb_truetype. Returns 0 on success. */
 int font_render_ttf(int x, int y, const char *text, u32 color, int scale);
 
-/* Convenience wrapper used by gui_draw_text once TTF is ready. */
+/* Convenience wrapper used by gui_draw_text (TTF if loaded, else bitmap). */
 int font_draw(int x, int y, const char *text, u32 color, int scale);
 
 #endif /* ZWOS_FONT_H */

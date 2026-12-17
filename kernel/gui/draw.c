@@ -5,6 +5,7 @@
 
 #include "gui.h"
 #include "fb.h"
+#include "font.h"
 
 static struct fb_info *fb_ptr(void) {
 	return fb_get();
@@ -174,11 +175,15 @@ static void draw_glyph(int x, int y, char ch, u32 color, int scale) {
 
 void gui_draw_text(int x, int y, const char *text, u32 color, int scale) {
 	if (!fb_ptr()->available) return;
-	int cx = x;
-	while (*text) {
-		if (*text == '\n') { cx = x; y += 8 * scale; text++; continue; }
-		draw_glyph(cx, y, *text, color, scale);
-		cx += 6 * scale;
-		text++;
+	/* Coba TTF terlebih dahulu (halus, anti-aliased). Jika tidak tersedia,
+	 * gunakan font bitmap built-in sebagai fallback. */
+	if (!font_draw(x, y, text, color, scale)) {
+		int cx = x;
+		while (*text) {
+			if (*text == '\n') { cx = x; y += 8 * scale; text++; continue; }
+			draw_glyph(cx, y, *text, color, scale);
+			cx += 6 * scale;
+			text++;
+		}
 	}
 }

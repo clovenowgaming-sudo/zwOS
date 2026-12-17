@@ -38,7 +38,8 @@ ASM_SRCS = boot/multiboot_header.S boot/boot.S kernel/gdt.S kernel/idt.S
 
 C_OBJS = $(C_SRCS:.c=.o)
 ASM_OBJS = $(ASM_SRCS:.S=.o)
-OBJS = $(ASM_OBJS) $(C_OBJS)
+FONT_OBJ = kernel/gui/fonts/font.o   # TTF disematkan sebagai object file via objcopy
+OBJS = $(ASM_OBJS) $(C_OBJS) $(FONT_OBJ)
 
 # ---------------------------------------------------------------- targets
 .PHONY: all clean iso run distclean
@@ -57,6 +58,11 @@ kernel.elf: $(OBJS) kernel/linker.ld
 %.o: %.S
 	@echo "  AS  $<"
 	$(AS) $(ASFLAGS) -c $< -o $@
+
+# Sematkan font TTF sebagai object file (symbol: _binary_*_start/_end/_size).
+kernel/gui/fonts/font.o: kernel/gui/fonts/font.ttf
+	@echo "  OBJCOPY $<"
+	@objcopy -I binary -O elf32-i386 $< $@ || (echo "  WARN objcopy tidak tersedia, font TTF tidak disematkan" && touch $@)
 
 # Build a bootable GRUB ISO (requires grub-mkrescue / xorriso).
 iso: $(KERNEL_ELF)

@@ -90,6 +90,10 @@ void kmemmove(void *dst, const void *src, u32 len);
 int  kstrcmp(const char *a, const char *b);
 size_t kstrlen(const char *s);
 char *kstrcpy(char *dst, const char *src);
+char *kstrncpy(char *dst, const char *src, u32 n);
+int kstrncmp(const char *a, const char *b, u32 n);
+u32 kstrnlen(const char *s, u32 max);
+double kstrtod(const char *s);
 void kpanic(const char *msg);
 
 /* Simple bump allocator (early boot, before paging). */

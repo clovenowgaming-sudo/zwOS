@@ -32,13 +32,14 @@ Target: bootable via **GRUB (multiboot2)**, kernel modular, framebuffer grafis 1
 | Dock vertikal kiri (non-Windows) | Siap |
 | Terminal bawaan | Siap (dasar) |
 | File manager bawaan | Stub (daftar demo) |
-| Browser bawaan (zwBrowser) | Stub window + halaman placeholder |
-| Driver e1000 | Stub (antarmuka siap) |
+| Browser bawaan (zwBrowser) | **Works**: HTTP GET, parser HTML, mesin JS, render TTF |
+| Driver e1000 | Antarmuka siap (stack TCP/IP terhubung) |
 | Driver ATA / AHCI | Stub (antarmuka siap) |
-| TCP/IP stack | Stub (native atau lwIP) |
-| TLS (mbedTLS) untuk HTTPS | Belum — hook siap di `kernel/net/` |
-| Mesin JavaScript (var, function, loop, DOM) | Belum — hook siap |
-| Rendering TTF halus (FreeType / stb_truetype) | Belum — hook di `kernel/gui/font.c`, saat ini font bitmap built-in |
+| TCP/IP stack | **Works**: Ethernet/ARP/IPv4/TCP klien minimal |
+| Klien HTTP | **Works**: GET via TCP stack |
+| TLS/HTTPS (mbedTLS) | Hook siap; mbedTLS perlu diintegrasi (lihat di bawah) |
+| Mesin JavaScript | **Works**: var, function, if/else, while, for, getElementById, innerHTML, print |
+| Rendering TTF halus | **Works**: stb_truetype (font Roboto disematkan), anti-aliased |
 
 ---
 
@@ -106,13 +107,30 @@ Anda akan melihat layar teks boot, lalu GUI dengan desktop deep-purple, dock ver
 
 ---
 
-## Roadmap (yang belum diimplementasi)
+## Roadmap (yang masih diperluas)
 
-1. **TCP/IP stack** — tulis native di `kernel/net/` atau integrasikan **lwIP**; pasang ke driver `e1000`.
-2. **TLS / HTTPS** — integrasikan **mbedTLS** (ringan, untuk embedded) di `kernel/net/` untuk koneksi browser aman.
-3. **Mesin JavaScript** — implementasi minimal yang mendukung variabel, function, loop, dan manipulasi DOM dasar (`getElementById`, `innerHTML`).
-4. **Renderer HTML dasar** — parser HTML sederhana + box model.
-5. **Font vektor/TTF** — pasang **FreeType** atau **stb_truetype** di `kernel/gui/font.c` (`font_render_ttf`) sehingga teks halus, tidak pixelated. Ganti `font_mode` ke `FONT_TTF`.
+| Item | Status |
+|---|---|
+| TCP/IP stack native (ARP/IPv4/TCP klien) | Selesai |
+| Klien HTTP (GET) | Selesai |
+| Mesin JavaScript (var, function, loop, DOM getElementById/innerHTML) | Selesai |
+| Rendering TTF halus (stb_truetype + font Roboto disematkan) | Selesai |
+| Browser gabungan (HTTP + HTML + JS + TTF) | Selesai (halaman demo + URL numerik) |
+| DNS resolver | Belum (gunakan IP numerik di URL) |
+| HTTPS / TLS 1.2 via mbedTLS | Belum — integrasikan mbedTLS di `kernel/net/` |
+| Sistem berkas sebenarnya (ATA/AHCI + FAT/ext2) | Stub — driver antarmuka siap |
+| File manager fungsional | Belum |
+
+Untuk mengaktifkan HTTPS, unduh sumber mbedTLS, masukkan ke `kernel/net/mbedtls/`, dan sambungkan ke `net_http_get` (saat ini mengembalikan -1 untuk URL `https://` dengan pesan petunjuk).
+
+## Contoh penggunaan browser di zwOS
+
+Buka zwBrowser dari dock kiri. Secara otomatis akan dimuat halaman demo yang menunjukkan:
+- Rendering teks TTF halus (anti-aliased, tidak pixelated).
+- DOM yang dibangun dari parser HTML.
+- JavaScript yang menjalankan `getElementById('pesan').innerHTML = '...'` dan `print(...)`.
+
+Untuk memuat halaman nyata, gunakan server dengan IP numerik, mis. `http://10.0.2.2/index.html` (QEMU user networking umumnya menampilkan host sebagai 10.0.2.2).
 
 ---
 

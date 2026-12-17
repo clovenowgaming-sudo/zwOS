@@ -14,6 +14,12 @@
 #include "gui/gui.h"
 #include "e1000.h"
 #include "net/net.h"
+#include "gui/font.h"
+
+/* Simbol font TTF yang disematkan (dihasilkan oleh objcopy dari font.ttf). */
+extern u8 _binary_kernel_gui_fonts_font_ttf_start[];
+extern u8 _binary_kernel_gui_fonts_font_ttf_end[];
+extern u8 _binary_kernel_gui_fonts_font_ttf_size[];
 
 /* Forward declarations for app draw/key handlers (defined in apps/). */
 extern void terminal_on_draw(struct window *);
@@ -46,6 +52,13 @@ void kernel_main(u32 magic, struct multiboot_info *mbi) {
 	if (fb_get()->available) {
 		kprintf("Framebuffer: %ux%u %ubpp at %p\n",
 			fb_get()->width, fb_get()->height, fb_get()->bpp, fb_get()->addr);
+		/* Muat font TTF yang disematkan untuk rendering teks halus. */
+		u32 font_size = (u32)(_binary_kernel_gui_fonts_font_ttf_end -
+				      _binary_kernel_gui_fonts_font_ttf_start);
+		if (font_load_memory(_binary_kernel_gui_fonts_font_ttf_start, font_size, 16.0f) == 0)
+			kputs("Font TTF dimuat (rendering halus aktif).\n");
+		else
+			kputs("Font TTF gagal dimuat; fallback font bitmap.\n");
 	} else {
 		kputs("No framebuffer; using VGA text mode only.\n");
 	}
