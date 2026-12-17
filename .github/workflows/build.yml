@@ -19,9 +19,9 @@ jobs:
             grub-pc-bin grub-common xorriso qemu-system-x86 \
             libmbedtls-dev
 
-      - name: Build kernel.elf + zwos.iso (dengan mbedTLS untuk HTTPS)
+      - name: Build kernel.elf + zwos.iso (HTTP; HTTPS/mbedTLS via make MBEDTLS=1)
         run: |
-          make HOST=1 MBEDTLS=1 iso
+          make HOST=1 iso
 
       - name: Upload ISO as workflow artifact
         uses: actions/upload-artifact@v4

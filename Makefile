@@ -35,7 +35,7 @@ KERNEL_ELF = kernel.elf
 ISO_DIR    = isodir
 ISO        = zwos.iso
 
-# Aktifkan mbedTLS untuk HTTPS: make MBEDTLS=1
+# Aktifkan mbedTLS untuk HTTPS: make MBEDTLS=1 (default 0 karena butuh porting libc)
 MBEDTLS ?= 0
 
 C_SRCS = $(shell find kernel -name '*.c' -not -path 'kernel/net/*lwip*' \
