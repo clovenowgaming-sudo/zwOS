@@ -55,11 +55,6 @@ ifeq ($(MBEDTLS),1)
 	                 pk.c ecdsa.c ecdh.c bignum.c oid.c platform.c error.c debug.c \
 	                 constant_time.c timing.c version.c
 	MBEDTLS_OBJS = $(addprefix $(MBEDTLS_LIB)/,$(MBEDTLS_NEEDED:.c=.o))
-	# Static pattern rule: setiap .o dari .c yang sesuai di direktori yang sama.
-	$(MBEDTLS_OBJS): $(MBEDTLS_LIB)/%.o: $(MBEDTLS_LIB)/%.c
-		@echo "  CC  $<"
-		$(CC) $(CFLAGS) -c $< -o $@
-	C_OBJS += $(MBEDTLS_OBJS)
 endif
 
 OBJS = $(ASM_OBJS) $(C_OBJS) $(FONT_OBJ)
@@ -71,7 +66,13 @@ all: $(KERNEL_ELF)
 
 kernel.elf: $(OBJS) kernel/linker.ld
 	@echo "  LD  $@"
-	$(CC) -o $@ $(OBJS) $(LDFLAGS)
+	# Kompilasi sumber mbedTLS secara inline (saat MBEDTLS=1)
+	@if [ "$(MBEDTLS)" = "1" ]; then \
+		for f in $(MBEDTLS_NEEDED); do \
+			$(CC) $(CFLAGS) -c $(MBEDTLS_LIB)/$$f -o $(MBEDTLS_LIB)/$${f%.c}.o; \
+		done; \
+	fi
+	$(CC) -o $@ $(OBJS) $(MBEDTLS_OBJS) $(LDFLAGS)
 	@echo "  OK  kernel.elf ready (multiboot2, x86, ~1M load addr)"
 
 %.o: %.c
