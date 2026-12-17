@@ -100,6 +100,18 @@ void kpanic(const char *msg);
 void *kalloc(u32 size);
 void kfree(void *ptr);
 
+/* libc-compatible functions */
+void *memcpy(void *dst, const void *src, u32 len);
+void *memmove(void *dst, const void *src, u32 len);
+void *memset(void *dst, int c, u32 len);
+u32 strlen(const char *s);
+int strcmp(const char *a, const char *b);
+void *malloc(u32 size);
+void free(void *ptr);
+void *calloc(u32 count, u32 size);
+int snprintf(char *buf, u32 size, const char *fmt, ...);
+int gettimeofday(void *tv, void *tz);
+
 /* I/O ports */
 static inline void outb(u16 port, u8 val) {
 	asm volatile ("outb %0, %1" : : "a"(val), "d"(port));

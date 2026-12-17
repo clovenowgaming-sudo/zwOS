@@ -104,3 +104,101 @@ void *kalloc(u32 size) {
 void kfree(void *ptr) {
 	(void)ptr; /* bump allocator tidak mendukung free individual */
 }
+
+/* ---------- libc-compatible functions (dibutuhkan oleh mbedTLS) ---------- */
+void *memcpy(void *dst, const void *src, u32 len) {
+	return kmemcpy(dst, src, len);
+}
+void *memmove(void *dst, const void *src, u32 len) {
+	kmemmove(dst, src, len);
+	return dst;
+}
+void *memset(void *dst, int c, u32 len) {
+	kmemset(dst, (u8)c, len);
+	return dst;
+}
+u32 strlen(const char *s) {
+	return kstrlen(s);
+}
+int strcmp(const char *a, const char *b) {
+	return kstrcmp(a, b);
+}
+
+/* Minimal malloc/free/calloc wrapper di atas bump allocator. */
+void *malloc(u32 size) {
+	return kalloc(size);
+}
+void free(void *ptr) {
+	kfree(ptr);
+}
+void *calloc(u32 count, u32 size) {
+	u32 total = count * size;
+	void *p = kalloc(total);
+	if (p) memset(p, 0, total);
+	return p;
+}
+
+/* ---------- Minimal snprintf stub ---------- */
+int snprintf(char *buf, u32 size, const char *fmt, ...) {
+	/**/ __builtin_va_list args;
+	__builtin_va_start(args, fmt);
+	u32 len = 0;
+	while (*fmt && len < size - 1) {
+		if (*fmt == '%') {
+			fmt++;
+			switch (*fmt) {
+				case 'd': case 'i': {
+					int v = __builtin_va_arg(args, int);
+					char tmp[12];
+					int tlen = 0, neg = 0;
+					if (v < 0) { neg = 1; v = -v; }
+					do { tmp[tlen++] = '0' + v % 10; v /= 10; } while (v);
+					if (neg) tmp[tlen++] = '-';
+					while (tlen > 0 && len < size - 1) buf[len++] = tmp[--tlen];
+					break;
+				}
+				case 'u': {
+					unsigned int v = __builtin_va_arg(args, unsigned int);
+					char tmp[12];
+					int tlen = 0;
+					do { tmp[tlen++] = '0' + v % 10; v /= 10; } while (v);
+					while (tlen > 0 && len < size - 1) buf[len++] = tmp[--tlen];
+					break;
+				}
+				case 's': {
+					const char *s = __builtin_va_arg(args, const char *);
+					while (*s && len < size - 1) buf[len++] = *s++;
+					break;
+				}
+				case 'c': {
+					char c = (char)__builtin_va_arg(args, int);
+					if (len < size - 1) buf[len++] = c;
+					break;
+				}
+				case 'x': {
+					unsigned int v = __builtin_va_arg(args, unsigned int);
+					char tmp[12];
+					int tlen = 0;
+					do { tmp[tlen++] = "0123456789abcdef"[v % 16]; v /= 16; } while (v);
+					while (tlen > 0 && len < size - 1) buf[len++] = tmp[--tlen];
+					break;
+				}
+				case '%':
+					if (len < size - 1) buf[len++] = '%';
+					break;
+			}
+		} else {
+			buf[len++] = *fmt;
+		}
+		fmt++;
+	}
+	if (len < size) buf[len] = 0;
+	__builtin_va_end(args);
+	return len;
+}
+
+/* ---------- Minimal time stub ---------- */
+int gettimeofday(void *tv, void *tz) {
+	(void)tv; (void)tz;
+	return 0;
+}

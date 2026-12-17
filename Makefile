@@ -22,7 +22,7 @@ else
 endif
 
 CFLAGS  = -ffreestanding -fno-builtin -fno-exceptions -fno-leading-underscore \
-          -fno-stack-protector -Wall -Wextra -O2 $(ARCH_FLAGS) \
+          -fno-stack-protector -Wall -Wextra -O2 -U_FORTIFY_SOURCE $(ARCH_FLAGS) \
           -I. -Ikernel -Ikernel/lib -Ikernel/gui -Ikernel/apps -Ikernel/net \
           -Ikernel/net/mbedtls/mbedtls-3.6.0/include
 ASFLAGS = -ffreestanding -nostdinc $(ARCH_FLAGS) \
