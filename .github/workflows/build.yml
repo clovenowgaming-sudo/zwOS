@@ -16,11 +16,12 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y build-essential gcc-multilib \
-            grub-pc-bin grub-common xorriso qemu-system-x86
+            grub-pc-bin grub-common xorriso qemu-system-x86 \
+            libmbedtls-dev
 
-      - name: Build kernel.elf + zwos.iso
+      - name: Build kernel.elf + zwos.iso (dengan mbedTLS untuk HTTPS)
         run: |
-          make HOST=1 iso
+          make HOST=1 MBEDTLS=1 iso
 
       - name: Upload ISO as workflow artifact
         uses: actions/upload-artifact@v4
@@ -47,7 +48,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Create a stable "latest" release (ignore if it already exists).
           gh release create zwos-latest \
             --title "zwOS Latest Build" \
             --notes "Automated build from main branch ($(date -u +%Y-%m-%d %H:%M UTC))." \

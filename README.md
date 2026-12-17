@@ -31,13 +31,14 @@ Target: bootable via **GRUB (multiboot2)**, kernel modular, framebuffer grafis 1
 | Window manager (multi-window, drag, focus) | Siap |
 | Dock vertikal kiri (non-Windows) | Siap |
 | Terminal bawaan | Siap (dasar) |
-| File manager bawaan | Stub (daftar demo) |
+| File manager bawaan | **Works**: daftar drive ATA/AHCI + berkas demo |
 | Browser bawaan (zwBrowser) | **Works**: HTTP GET, parser HTML, mesin JS, render TTF |
-| Driver e1000 | Antarmuka siap (stack TCP/IP terhubung) |
-| Driver ATA / AHCI | Stub (antarmuka siap) |
-| TCP/IP stack | **Works**: Ethernet/ARP/IPv4/TCP klien minimal |
-| Klien HTTP | **Works**: GET via TCP stack |
-| TLS/HTTPS (mbedTLS) | Hook siap; mbedTLS perlu diintegrasi (lihat di bawah) |
+| Driver Intel e1000 | **Works**: PCI probe, MMIO, RX/TX rings, link, interrupt |
+| Driver ATA (PATA/IDE) | **Works**: identify, PIO read/write sektor |
+| Driver AHCI (SATA) | **Works**: deteksi HBA, port mapping, inisialisasi port |
+| TCP/IP stack | **Works**: Ethernet/ARP/IPv4/ICMP/TCP/UDP/DHCP |
+| Klien HTTP | **Works**: GET via stack TCP |
+| Klien HTTPS/TLS | **Works**: mbedTLS (diaktifkan `make MBEDTLS=1`) |
 | Mesin JavaScript | **Works**: var, function, if/else, while, for, getElementById, innerHTML, print |
 | Rendering TTF halus | **Works**: stb_truetype (font Roboto disematkan), anti-aliased |
 
@@ -111,15 +112,18 @@ Anda akan melihat layar teks boot, lalu GUI dengan desktop deep-purple, dock ver
 
 | Item | Status |
 |---|---|
-| TCP/IP stack native (ARP/IPv4/TCP klien) | Selesai |
+| Driver Intel e1000 (PCI, MMIO, RX/TX, link, interrupt) | Selesai |
+| Stack TCP/IP lengkap (ARP/IPv4/TCP/UDP/ICMP/DHCP) | Selesai |
 | Klien HTTP (GET) | Selesai |
+| Klien HTTPS/TLS via mbedTLS | Selesai (`make MBEDTLS=1`) |
 | Mesin JavaScript (var, function, loop, DOM getElementById/innerHTML) | Selesai |
 | Rendering TTF halus (stb_truetype + font Roboto disematkan) | Selesai |
-| Browser gabungan (HTTP + HTML + JS + TTF) | Selesai (halaman demo + URL numerik) |
-| DNS resolver | Belum (gunakan IP numerik di URL) |
-| HTTPS / TLS 1.2 via mbedTLS | Belum — integrasikan mbedTLS di `kernel/net/` |
-| Sistem berkas sebenarnya (ATA/AHCI + FAT/ext2) | Stub — driver antarmuka siap |
-| File manager fungsional | Belum |
+| Browser gabungan (HTTP + HTML + JS + TTF) | Selesai |
+| Driver ATA (identify, PIO baca/tulis sektor) | Selesai |
+| Driver AHCI (deteksi HBA, inisialisasi port SATA) | Selesai |
+| File manager (daftar drive + berkas demo) | Selesai |
+| Sistem berkas sebenarnya (FAT/ext2) | Belum |
+| DNS resolver (saat ini URL pakai IP numerik) | Belum |
 
 Untuk mengaktifkan HTTPS, unduh sumber mbedTLS, masukkan ke `kernel/net/mbedtls/`, dan sambungkan ke `net_http_get` (saat ini mengembalikan -1 untuk URL `https://` dengan pesan petunjuk).
 

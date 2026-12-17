@@ -108,8 +108,44 @@ static inline u8 inb(u16 port) {
 	asm volatile ("inb %1, %0" : "=a"(v) : "d"(port));
 	return v;
 }
+static inline void outw(u16 port, u16 val) {
+	asm volatile ("outw %0, %1" : : "a"(val), "d"(port));
+}
+static inline u16 inw(u16 port) {
+	u16 v;
+	asm volatile ("inw %1, %0" : "=a"(v) : "d"(port));
+	return v;
+}
+static inline void outl(u16 port, u32 val) {
+	asm volatile ("outl %0, %1" : : "a"(val), "d"(port));
+}
+static inline u32 inl(u16 port) {
+	u32 v;
+	asm volatile ("inl %1, %0" : "=a"(v) : "d"(port));
+	return v;
+}
 static inline void io_wait(void) {
 	asm volatile ("jmp 1f\n1: jmp 2f\n2:");
+}
+
+/* ---------- PCI config space ---------- */
+static inline u32 pci_read_reg(u8 bus, u8 dev, u8 func, u8 reg) {
+	u32 addr = 0x80000000 | ((u32)bus << 16) | ((u32)dev << 11) |
+	           ((u32)func << 8) | (reg & 0xFC);
+	outb(PCI_CONFIG_ADDR, (u8)(addr & 0xFF));
+	outb(PCI_CONFIG_ADDR + 1, (u8)((addr >> 8) & 0xFF));
+	outb(PCI_CONFIG_ADDR + 2, (u8)((addr >> 16) & 0xFF));
+	outb(PCI_CONFIG_ADDR + 3, (u8)((addr >> 24) & 0xFF));
+	return inl(PCI_CONFIG_DATA);
+}
+static inline void pci_write_reg(u8 bus, u8 dev, u8 func, u8 reg, u32 val) {
+	u32 addr = 0x80000000 | ((u32)bus << 16) | ((u32)dev << 11) |
+	           ((u32)func << 8) | (reg & 0xFC);
+	outb(PCI_CONFIG_ADDR, (u8)(addr & 0xFF));
+	outb(PCI_CONFIG_ADDR + 1, (u8)((addr >> 8) & 0xFF));
+	outb(PCI_CONFIG_ADDR + 2, (u8)((addr >> 16) & 0xFF));
+	outb(PCI_CONFIG_ADDR + 3, (u8)((addr >> 24) & 0xFF));
+	outl(PCI_CONFIG_DATA, val);
 }
 
 #endif /* ZWOS_KERNEL_H */

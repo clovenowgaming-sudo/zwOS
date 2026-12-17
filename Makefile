@@ -23,9 +23,11 @@ endif
 
 CFLAGS  = -ffreestanding -fno-builtin -fno-exceptions -fno-leading-underscore \
           -fno-stack-protector -Wall -Wextra -O2 -nostdinc $(ARCH_FLAGS) \
-          -I. -Ikernel -Ikernel/lib -Ikernel/gui -Ikernel/apps -Ikernel/net
+          -I. -Ikernel -Ikernel/lib -Ikernel/gui -Ikernel/apps -Ikernel/net \
+          -Ikernel/net/mbedtls/mbedtls-3.6.0/include
 ASFLAGS = -ffreestanding -nostdinc $(ARCH_FLAGS) \
-          -I. -Ikernel -Ikernel/lib -Ikernel/gui -Ikernel/apps -Ikernel/net
+          -I. -Ikernel -Ikernel/lib -Ikernel/gui -Ikernel/apps -Ikernel/net \
+          -Ikernel/net/mbedtls/mbedtls-3.6.0/include
 LDFLAGS = -T kernel/linker.ld -nostdlib $(ARCH_FLAGS) -lgcc
 
 # ---------------------------------------------------------------- paths
@@ -33,7 +35,23 @@ KERNEL_ELF = kernel.elf
 ISO_DIR    = isodir
 ISO        = zwos.iso
 
-C_SRCS = $(shell find kernel -name '*.c' -not -path 'kernel/net/*lwip*')
+# Aktifkan mbedTLS untuk HTTPS: make MBEDTLS=1
+MBEDTLS ?= 0
+ifeq ($(MBEDTLS),1)
+	CFLAGS += -DZWOS_USE_MBEDTLS
+	MBEDTLS_LIB = kernel/net/mbedtls/mbedtls-3.6.0/library
+	MBEDTLS_SRCS = $(wildcard $(MBEDTLS_LIB)/*.c)
+	# Ecualikan: hanya ambil file yang diperlukan untuk TLS client agar build cepat.
+	MBEDTLS_NEEDED = ssl.c ssl_tls.c ssl_tls13.c entropy.c ctr_drbg.c cipher.c cmac.c \
+	                 gcm.c ccm.c chachapoly.c poly1305.c sha256.c sha512.c md5.c md.c \
+	                 pk.c ecdsa.c ecdh.c bignum.c oid.c platform.c error.c debug.c \
+	                 constant_time.c timing.c version.c
+	MBEDTLS_OBJS = $(addprefix $(MBEDTLS_LIB)/,$(MBEDTLS_NEEDED:.c=.o))
+	C_OBJS += $(MBEDTLS_OBJS)
+endif
+
+C_SRCS = $(shell find kernel -name '*.c' -not -path 'kernel/net/*lwip*' \
+                          -not -path 'kernel/net/mbedtls/*')
 ASM_SRCS = boot/multiboot_header.S boot/boot.S kernel/gdt.S kernel/idt.S
 
 C_OBJS = $(C_SRCS:.c=.o)
@@ -63,6 +81,11 @@ kernel.elf: $(OBJS) kernel/linker.ld
 kernel/gui/fonts/font.o: kernel/gui/fonts/font.ttf
 	@echo "  OBJCOPY $<"
 	@objcopy -I binary -O elf32-i386 $< $@ || (echo "  WARN objcopy tidak tersedia, font TTF tidak disematkan" && touch $@)
+
+# Kompilasi sumber mbedTLS yang diperlukan (saat MBEDTLS=1).
+$(MBEDTLS_LIB)/%.o: $(MBEDTLS_LIB)/%.c
+	@echo "  CC  $<"
+	$(CC) $(CFLAGS) -c $< -o $@
 
 # Build a bootable GRUB ISO (requires grub-mkrescue / xorriso).
 iso: $(KERNEL_ELF)

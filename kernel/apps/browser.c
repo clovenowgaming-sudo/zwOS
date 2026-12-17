@@ -16,6 +16,7 @@
 #include "gui/gui.h"
 #include "js/js.h"
 #include "net/net.h"
+#include "net/http.h"
 #include "kernel.h"
 #include "gui/font.h"
 #include "fb.h"

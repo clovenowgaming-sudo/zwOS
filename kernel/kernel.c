@@ -15,6 +15,8 @@
 #include "e1000.h"
 #include "net/net.h"
 #include "gui/font.h"
+#include "ata.h"
+#include "ahci.h"
 
 /* Simbol font TTF yang disematkan (dihasilkan oleh objcopy dari font.ttf). */
 extern u8 _binary_kernel_gui_fonts_font_ttf_start[];
@@ -63,9 +65,14 @@ void kernel_main(u32 magic, struct multiboot_info *mbi) {
 		kputs("No framebuffer; using VGA text mode only.\n");
 	}
 
-	/* 5. Drivers (stubs). */
+	/* 5. Drivers. */
 	e1000_init();
 	net_init();
+	ata_init();
+	ahci_init();
+
+	/* 5b. Jaringan: mulai DHCP untuk mendapatkan IP. */
+	net_dhcp_start();
 
 	/* 6. GUI. */
 	gui_init();
