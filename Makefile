@@ -49,12 +49,9 @@ FONT_OBJ = kernel/gui/fonts/font.o   # TTF disematkan sebagai object file via ob
 ifeq ($(MBEDTLS),1)
 	CFLAGS += -DZWOS_USE_MBEDTLS
 	MBEDTLS_LIB = kernel/net/mbedtls/mbedtls-3.6.0/library
-	# Hanya ambil file yang diperlukan untuk TLS client agar build cepat.
-	MBEDTLS_NEEDED = ssl_tls.c ssl_tls13_client.c ssl_tls13_generic.c ssl_tls13_keys.c ssl_tls13_server.c entropy.c ctr_drbg.c cipher.c cmac.c \
-	                 gcm.c ccm.c chacha20.c chachapoly.c poly1305.c sha256.c sha512.c md5.c md.c \
-	                 pk.c ecdsa.c ecdh.c bignum.c oid.c platform.c error.c debug.c \
-	                 constant_time.c timing.c version.c
-	MBEDTLS_OBJS = $(addprefix $(MBEDTLS_LIB)/,$(MBEDTLS_NEEDED:.c=.o))
+	# Ambil SEMUA file .c di library mbedTLS untuk menghindari missing dependency.
+	MBEDTLS_SRCS = $(wildcard $(MBEDTLS_LIB)/*.c)
+	MBEDTLS_OBJS = $(MBEDTLS_SRCS:.c=.o)
 endif
 
 OBJS = $(ASM_OBJS) $(C_OBJS) $(FONT_OBJ)
@@ -68,8 +65,8 @@ kernel.elf: $(OBJS) kernel/linker.ld
 	@echo "  LD  $@"
 	# Kompilasi sumber mbedTLS secara inline (saat MBEDTLS=1)
 	@if [ "$(MBEDTLS)" = "1" ]; then \
-		for f in $(MBEDTLS_NEEDED); do \
-			$(CC) $(CFLAGS) -c $(MBEDTLS_LIB)/$$f -o $(MBEDTLS_LIB)/$${f%.c}.o; \
+		for f in $(MBEDTLS_SRCS); do \
+			$(CC) $(CFLAGS) -c $$f -o $${f%.c}.o; \
 		done; \
 	fi
 	$(CC) -o $@ $(OBJS) $(MBEDTLS_OBJS) $(LDFLAGS)

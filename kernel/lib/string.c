@@ -138,10 +138,15 @@ void *calloc(u32 count, u32 size) {
 	return p;
 }
 
-/* ---------- Minimal snprintf stub ---------- */
+/* ---------- Minimal snprintf / vsnprintf / printf stub ---------- */
 int snprintf(char *buf, u32 size, const char *fmt, ...) {
 	/**/ __builtin_va_list args;
 	__builtin_va_start(args, fmt);
+	int r = vsnprintf(buf, size, fmt, args);
+	__builtin_va_end(args);
+	return r;
+}
+int vsnprintf(char *buf, u32 size, const char *fmt, __builtin_va_list args) {
 	u32 len = 0;
 	while (*fmt && len < size - 1) {
 		if (*fmt == '%') {
@@ -193,8 +198,26 @@ int snprintf(char *buf, u32 size, const char *fmt, ...) {
 		fmt++;
 	}
 	if (len < size) buf[len] = 0;
-	__builtin_va_end(args);
 	return len;
+}
+int printf(const char *fmt, ...) {
+	/**/ __builtin_va_list args;
+	__builtin_va_start(args, fmt);
+	(void)vsnprintf; /* avoid unused warning */
+	(void)args;
+	/* printf ke VGA text fallback (tidak ada framebuffer yang reliable di sini) */
+	__builtin_va_end(args);
+	return 0;
+}
+
+int memcmp(const void *a, const void *b, u32 len) {
+	const u8 *p1 = (const u8 *)a;
+	const u8 *p2 = (const u8 *)b;
+	while (len-- > 0) {
+		if (*p1 != *p2) return *p1 - *p2;
+		p1++; p2++;
+	}
+	return 0;
 }
 
 /* ---------- Minimal time stub ---------- */

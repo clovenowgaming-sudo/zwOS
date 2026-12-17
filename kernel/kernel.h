@@ -110,6 +110,9 @@ void *malloc(u32 size);
 void free(void *ptr);
 void *calloc(u32 count, u32 size);
 int snprintf(char *buf, u32 size, const char *fmt, ...);
+int vsnprintf(char *buf, u32 size, const char *fmt, __builtin_va_list args);
+int printf(const char *fmt, ...);
+int memcmp(const void *a, const void *b, u32 len);
 int gettimeofday(void *tv, void *tz);
 
 /* I/O ports */
