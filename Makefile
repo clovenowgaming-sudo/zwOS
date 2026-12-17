@@ -83,11 +83,6 @@ kernel/gui/fonts/font.o: kernel/gui/fonts/font.ttf
 	@echo "  OBJCOPY $<"
 	@objcopy -I binary -O elf32-i386 $< $@ || (echo "  WARN objcopy tidak tersedia, font TTF tidak disematkan" && touch $@)
 
-# Kompilasi sumber mbedTLS yang diperlukan (saat MBEDTLS=1).
-$(MBEDTLS_LIB)/%.o: $(MBEDTLS_LIB)/%.c
-	@echo "  CC  $<"
-	$(CC) $(CFLAGS) -c $< -o $@
-
 # Build a bootable GRUB ISO (requires grub-mkrescue / xorriso).
 iso: $(KERNEL_ELF)
 	@rm -rf $(ISO_DIR)
